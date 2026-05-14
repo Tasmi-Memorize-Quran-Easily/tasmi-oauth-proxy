@@ -1,0 +1,14 @@
+{
+    "name": "tasmi/tasmi-auth",
+    "description": "Stateless PHP OAuth2 token proxy for the Tasmi iOS app against Quran Foundation.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Tasmi\\Auth\\": "src/"
+        }
+    }
+}
