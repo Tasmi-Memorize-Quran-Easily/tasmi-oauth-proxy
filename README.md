@@ -43,7 +43,7 @@ Exchanges an authorization code for tokens.
 - POSTs to `${QURAN_TOKEN_URL}` with form-encoded body:
   - `grant_type=authorization_code`
   - `code`, `code_verifier`, `redirect_uri` (from the request)
-  - `client_id`, `client_secret` (from env)
+- Sends `client_id` and `client_secret` (from env) as HTTP Basic Auth (`Authorization: Basic base64(client_id:client_secret)`) — the `client_secret_basic` method required by Quran Foundation.
 - Returns Quran Foundation's response body verbatim, preserving the HTTP status code.
 
 **Successful response (JSON, passthrough from Quran Foundation):**
@@ -74,7 +74,7 @@ Exchanges a refresh token for a new access token.
 - POSTs to `${QURAN_TOKEN_URL}` with form-encoded body:
   - `grant_type=refresh_token`
   - `refresh_token` (from request)
-  - `client_id`, `client_secret` (from env)
+- Sends `client_id` and `client_secret` (from env) as HTTP Basic Auth, same as `/auth/exchange`.
 - Returns Quran Foundation's response verbatim, preserving HTTP status.
 
 ### Error responses
@@ -156,6 +156,7 @@ Real token exchange requires a live authorization code from Quran Foundation, wh
 
 - **PHP 8.1+** required.
 - **cURL** is used for the upstream HTTP call. Set `CURLOPT_RETURNTRANSFER=true`, `CURLOPT_TIMEOUT=15`, `CURLOPT_CONNECTTIMEOUT=5`.
+- **Client authentication uses HTTP Basic Auth** (`client_secret_basic`), not form-body credentials. Set `CURLOPT_USERPWD = "${clientId}:${clientSecret}"` and `CURLOPT_HTTPAUTH = CURLAUTH_BASIC`; cURL handles base64 encoding. Quran Foundation's confidential clients are registered with `token_endpoint_auth_method = client_secret_basic` and reject `client_id`/`client_secret` sent in the request body.
 - **Send `Content-Type: application/x-www-form-urlencoded`** to the Quran token endpoint — OAuth2 token endpoints require form encoding, not JSON.
 - **Return `Content-Type: application/json`** to the iOS app.
 - **Pass through the upstream status code** with `http_response_code()`. Do not collapse all errors to 500.

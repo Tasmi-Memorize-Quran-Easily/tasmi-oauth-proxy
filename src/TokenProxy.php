@@ -30,8 +30,6 @@ final class TokenProxy
             'code'          => $body['code'],
             'code_verifier' => $body['code_verifier'],
             'redirect_uri'  => $body['redirect_uri'],
-            'client_id'     => $this->clientId,
-            'client_secret' => $this->clientSecret,
         ]);
     }
 
@@ -46,8 +44,6 @@ final class TokenProxy
         $this->forward([
             'grant_type'    => 'refresh_token',
             'refresh_token' => $body['refresh_token'],
-            'client_id'     => $this->clientId,
-            'client_secret' => $this->clientSecret,
         ]);
     }
 
@@ -76,6 +72,8 @@ final class TokenProxy
                 'Content-Type: application/x-www-form-urlencoded',
                 'Accept: application/json',
             ],
+            CURLOPT_USERPWD        => $this->clientId . ':' . $this->clientSecret,
+            CURLOPT_HTTPAUTH       => CURLAUTH_BASIC,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT        => 15,
             CURLOPT_CONNECTTIMEOUT => 5,
